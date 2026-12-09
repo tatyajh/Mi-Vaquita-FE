@@ -1,3 +1,4 @@
+
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -896,7 +897,7 @@ export default function CommunityActivitiesPage() {
             }
           </DialogTitle>
           <DialogContent>
-            <Stack spacing={2} sx={{ pt: 1 }}>
+            <Stack spacing={2} sx={{ pt: 1 }}>{dialog === "create" && error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}{dialog === "create" && error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}{dialog === \"create\" && error && <Alert severity=\"error\" onClose={() => setError(\"\")}>{error}</Alert>}
               {dialog === "create" && (
                 <>
                   <Typography variant="body2" color="text.secondary">
