@@ -20,6 +20,7 @@ export const listActivities = () => apiClient.get(`${root}/activities`).then(dat
 export const createGuest = (body) => apiClient.post(`${root}/guests`, body).then(data);
 export const createActivity = (body) => apiClient.post(`${root}/activities`, body).then(data);
 export const getActivity = (id) => apiClient.get(`${root}/activities/${id}`).then(data);
+export const updateActivity = (id, body) => apiClient.put(`${root}/activities/${id}`, body).then(data);
 export const getPrivateActivity = (id) => apiClient.get(`${root}/activities/${id}/private`, guestAuthHeader()).then(data);
 export const getPrivateNatillera = (id) => apiClient.get(`${root}/natilleras/${id}/private`, guestAuthHeader()).then(data);
 export const inviteGuest = (id, participantId) => apiClient.post(`${root}/activities/${id}/invitations`, { participantId }).then(data);

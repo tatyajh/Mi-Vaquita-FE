@@ -52,6 +52,13 @@ const fundraising = new Set([
   "other",
 ]);
 
+const newActivityDetails = () => ({
+  name: "",
+  eventOn: today(),
+  budget: "",
+  description: "",
+});
+
 export default function CommunityActivitiesPage() {
   const { activityId } = useParams(),
     navigate = useNavigate(),
@@ -70,10 +77,7 @@ export default function CommunityActivitiesPage() {
     [whatsappLinks, setWhatsappLinks] = useState([]);
   const [form, setForm] = useState({
     type: "secret_santa",
-    name: "",
-    eventOn: today(),
-    budget: "",
-    description: "",
+    ...newActivityDetails(),
     guests: [{ name: "", email: "", phone: "" }],
     registeredIds: [],
     natilleraId: "",
@@ -145,9 +149,49 @@ export default function CommunityActivitiesPage() {
       setBusy(false);
     }
   };
+  const openCreate = () => {
+    setError("");
+    setForm((previous) => ({
+      ...previous,
+      ...newActivityDetails(),
+      type: "secret_santa",
+      guests: [{ name: "", email: "", phone: "" }],
+      registeredIds: [],
+      natilleraId: "",
+      leaderKey: "self",
+    }));
+    setDialog("create");
+  };
+  const openEdit = () => {
+    setError("");
+    setForm((previous) => ({
+      ...previous,
+      name: activity.name,
+      eventOn: activity.event_on.slice(0, 10),
+      budget: activity.budget ?? "",
+      description: activity.description ?? "",
+    }));
+    setDialog("edit");
+  };
+  const activityDetails = () => {
+    if (!form.name.trim() || !form.eventOn) {
+      throw new Error("Completa el nombre y la fecha de la actividad.");
+    }
+    if (form.budget && !/^\d+(?:\.\d{1,2})?$/.test(form.budget)) {
+      throw new Error("Escribe un presupuesto válido con hasta dos decimales.");
+    }
+    return {
+      name: form.name.trim(),
+      eventOn: form.eventOn,
+      budget: form.budget === "" ? null : form.budget,
+      description: form.description.trim() || null,
+    };
+  };
+  const saveActivity = () => run(() => api.updateActivity(activityId, activityDetails()));
   const parseGuests = () =>
     form.guests
-      .map((guest) => ({
+      .map((guest, index) => ({
+        index,
         name: guest.name.trim(),
         email: guest.email.trim() || null,
         phone: guest.phone.trim() || null,
@@ -157,11 +201,14 @@ export default function CommunityActivitiesPage() {
     setBusy(true);
     setError("");
     try {
+      const details = activityDetails();
+      const guestDetails = parseGuests();
+      if (guestDetails.some((guest) => !guest.name || (!guest.email && !guest.phone))) {
+        throw new Error("Cada invitado necesita nombre y correo o WhatsApp.");
+      }
       const guests = [];
-      for (const guest of parseGuests()) {
-        if (!guest.name || (!guest.email && !guest.phone))
-          throw new Error("Cada invitado necesita nombre y correo o WhatsApp.");
-        guests.push(await api.createGuest(guest));
+      for (const { index, ...guest } of guestDetails) {
+        guests.push({ ...(await api.createGuest(guest)), index });
       }
       const participants = [
         ...form.registeredIds.map((userId) => ({
@@ -169,18 +216,15 @@ export default function CommunityActivitiesPage() {
           role:
             form.leaderKey === `user:${userId}` ? "responsible" : "participant",
         })),
-        ...guests.map((g, index) => ({
+        ...guests.map((g) => ({
           guestId: g.id,
           role:
-            form.leaderKey === `guest:${index}` ? "responsible" : "participant",
+            form.leaderKey === `guest:${g.index}` ? "responsible" : "participant",
         })),
       ];
       const result = await api.createActivity({
         type: form.type,
-        name: form.name,
-        eventOn: form.eventOn,
-        budget: form.budget ? Number(form.budget) : null,
-        description: form.description || null,
+        ...details,
         natilleraId: form.natilleraId ? Number(form.natilleraId) : null,
         leaderUserId: form.leaderKey.startsWith("user:")
           ? Number(form.leaderKey.split(":")[1])
@@ -302,6 +346,8 @@ export default function CommunityActivitiesPage() {
       window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
+  const activityDialog = dialog === "create" || dialog === "edit";
+
   return (
     <Box className="mv-page">
       <Box sx={{ maxWidth: 1180, mx: "auto", p: { xs: 2, md: 4 } }}>
@@ -319,17 +365,25 @@ export default function CommunityActivitiesPage() {
                 {labels[activity?.type] || "Actividad"}
               </Typography>
               <Typography component="p">{activity?.name}</Typography>
+              {activity?.description && <Typography>{activity.description}</Typography>}
             </Box>
-            <Button
-              variant="contained"
-              color="secondary"
-              onClick={() => navigate("/activities")}
-            >
-              Volver
-            </Button>
+            <Stack direction={{ xs: "column", sm: "row" }} gap={1}>
+              {activity?.canEdit && String(activity.id) === activityId && (
+                <Button variant="contained" onClick={openEdit}>
+                  Editar actividad
+                </Button>
+              )}
+              <Button
+                variant="contained"
+                color="secondary"
+                onClick={() => navigate("/activities")}
+              >
+                Volver
+              </Button>
+            </Stack>
           </Box>
         )}
-        {error && (
+        {error && !activityDialog && (
           <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>
             {error}
           </Alert>
@@ -369,7 +423,7 @@ export default function CommunityActivitiesPage() {
                 variant="green"
                 size="large"
                 sx={{ minHeight: 44 }}
-                onClick={() => setDialog("create")}
+                onClick={openCreate}
               >
                 Nueva actividad
               </Button>
@@ -881,7 +935,7 @@ export default function CommunityActivitiesPage() {
         )}
         <Dialog
           open={Boolean(dialog)}
-          onClose={() => setDialog("")}
+          onClose={() => { if (!busy) setDialog(""); }}
           fullWidth
           maxWidth="sm"
           fullScreen={mobile}
@@ -890,6 +944,7 @@ export default function CommunityActivitiesPage() {
             {
               {
                 create: "Nueva actividad",
+                edit: "Editar actividad",
                 transaction: "Registrar movimiento",
                 product: "Agregar producto",
                 movement: "Movimiento de inventario",
@@ -897,7 +952,10 @@ export default function CommunityActivitiesPage() {
             }
           </DialogTitle>
           <DialogContent>
-            <Stack spacing={2} sx={{ pt: 1 }}>{dialog === "create" && error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              {activityDialog && error && (
+                <Alert severity="error" onClose={() => setError("")}>{error}</Alert>
+              )}
               {dialog === "create" && (
                 <>
                   <Typography variant="body2" color="text.secondary">
@@ -916,8 +974,13 @@ export default function CommunityActivitiesPage() {
                       </MenuItem>
                     ))}
                   </TextField>
+                </>
+              )}
+              {activityDialog && (
+                <>
                   <TextField
                     required
+                    inputProps={{ maxLength: 100 }}
                     label="Nombre de la actividad"
                     value={form.name}
                     onChange={(e) => change("name", e.target.value)}
@@ -933,14 +996,20 @@ export default function CommunityActivitiesPage() {
                   <TextField
                     label="Presupuesto orientativo (COP)"
                     type="number"
+                    inputProps={{ min: 0, step: "0.01" }}
                     value={form.budget}
                     onChange={(e) => change("budget", e.target.value)}
                   />
                   <TextField
                     label="Descripción (opcional)"
+                    inputProps={{ maxLength: 500 }}
                     value={form.description}
                     onChange={(e) => change("description", e.target.value)}
                   />
+                </>
+              )}
+              {dialog === "create" && (
+                <>
                   <TextField
                     select
                     label="Vincular una natillera (opcional)"
@@ -1140,18 +1209,20 @@ export default function CommunityActivitiesPage() {
             </Stack>
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setDialog("")}>Cancelar</Button>
+            <Button disabled={busy} onClick={() => setDialog("")}>Cancelar</Button>
             <Button
               variant="contained"
               disabled={busy}
               onClick={
                 dialog === "create"
                   ? create
-                  : dialog === "transaction"
-                    ? addTransaction
-                    : dialog === "product"
-                      ? addProduct
-                      : addMovement
+                  : dialog === "edit"
+                    ? saveActivity
+                    : dialog === "transaction"
+                      ? addTransaction
+                      : dialog === "product"
+                        ? addProduct
+                        : addMovement
               }
             >
               Guardar
