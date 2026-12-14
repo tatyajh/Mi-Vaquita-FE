@@ -63,3 +63,26 @@ it('hides the editor when the API denies editing', async () => {
   await screen.findByText(activity.name);
   expect(screen.queryByRole('button', { name: 'Editar actividad' })).toBeNull();
 });
+
+it('confirms the draw inside the page and sends the request once', async () => {
+  const draft = { ...activity, type: 'secret_santa', effective_owner: 42 };
+  localStorage.setItem('user', JSON.stringify({ id: 42 }));
+  api.getActivity
+    .mockResolvedValueOnce(draft)
+    .mockResolvedValueOnce({ ...draft, status: 'drawn' });
+  api.drawActivity.mockResolvedValue({ status: 'drawn' });
+
+  try {
+    openActivity();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sortear y notificar' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Confirmar sorteo' }));
+    expect(api.drawActivity).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole('button', { name: 'Realizar sorteo' }));
+
+    await screen.findByText('Sorteo realizado y notificaciones procesadas.');
+    expect(api.drawActivity).toHaveBeenCalledTimes(1);
+    expect(api.drawActivity).toHaveBeenCalledWith('12');
+  } finally {
+    localStorage.removeItem('user');
+  }
+});

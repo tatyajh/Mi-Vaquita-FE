@@ -273,9 +273,11 @@ export default function CommunityActivitiesPage() {
         }),
       "Inventario actualizado.",
     );
+  const confirmDraw = () => {
+    setError("");
+    setDialog("draw");
+  };
   const draw = async () => {
-    if (!window.confirm("El sorteo se guardará una sola vez. ¿Continuar?"))
-      return;
     const result = await run(
       () => api.drawActivity(activityId),
       "Sorteo realizado y notificaciones procesadas.",
@@ -347,6 +349,10 @@ export default function CommunityActivitiesPage() {
   };
 
   const activityDialog = dialog === "create" || dialog === "edit";
+  const drawDialog = dialog === "draw";
+  const canDraw =
+    activity?.status === "draft" &&
+    String(activity.effective_owner) === String(current?.id);
 
   return (
     <Box className="mv-page">
@@ -383,7 +389,7 @@ export default function CommunityActivitiesPage() {
             </Stack>
           </Box>
         )}
-        {error && !activityDialog && (
+        {error && !activityDialog && !drawDialog && (
           <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>
             {error}
           </Alert>
@@ -532,8 +538,8 @@ export default function CommunityActivitiesPage() {
                   </Typography>
                 </Box>
                 {activity.type === "secret_santa" &&
-                  activity.status === "draft" && (
-                    <Button variant="contained" disabled={busy} onClick={draw}>
+                  canDraw && (
+                    <Button variant="contained" disabled={busy} onClick={confirmDraw}>
                       Sortear y notificar
                     </Button>
                   )}
@@ -736,8 +742,8 @@ export default function CommunityActivitiesPage() {
                       app.
                     </Typography>
                   </Box>
-                  {activity.status === "draft" && (
-                    <Button variant="contained" onClick={draw} disabled={busy}>
+                  {canDraw && (
+                    <Button variant="contained" onClick={confirmDraw} disabled={busy}>
                       Sortear ganador
                     </Button>
                   )}
@@ -938,13 +944,14 @@ export default function CommunityActivitiesPage() {
           onClose={() => { if (!busy) setDialog(""); }}
           fullWidth
           maxWidth="sm"
-          fullScreen={mobile}
+          fullScreen={mobile && !drawDialog}
         >
           <DialogTitle>
             {
               {
                 create: "Nueva actividad",
                 edit: "Editar actividad",
+                draw: "Confirmar sorteo",
                 transaction: "Registrar movimiento",
                 product: "Agregar producto",
                 movement: "Movimiento de inventario",
@@ -953,8 +960,11 @@ export default function CommunityActivitiesPage() {
           </DialogTitle>
           <DialogContent>
             <Stack spacing={2} sx={{ pt: 1 }}>
-              {activityDialog && error && (
+              {(activityDialog || drawDialog) && error && (
                 <Alert severity="error" onClose={() => setError("")}>{error}</Alert>
+              )}
+              {drawDialog && (
+                <Typography>El sorteo se guardará una sola vez.</Typography>
               )}
               {dialog === "create" && (
                 <>
@@ -1214,7 +1224,7 @@ export default function CommunityActivitiesPage() {
               variant="contained"
               disabled={busy}
               onClick={
-                dialog === "create"
+                drawDialog ? draw : dialog === "create"
                   ? create
                   : dialog === "edit"
                     ? saveActivity
@@ -1225,7 +1235,7 @@ export default function CommunityActivitiesPage() {
                         : addMovement
               }
             >
-              Guardar
+              {drawDialog ? (busy ? "Sorteando…" : "Realizar sorteo") : "Guardar"}
             </Button>
           </DialogActions>
         </Dialog>
