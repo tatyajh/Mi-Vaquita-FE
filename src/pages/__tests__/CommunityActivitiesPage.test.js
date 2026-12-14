@@ -86,3 +86,39 @@ it('confirms the draw inside the page and sends the request once', async () => {
     localStorage.removeItem('user');
   }
 });
+
+it('warns about shared contacts before allowing the organizer to draw', async () => {
+  localStorage.setItem('user', JSON.stringify({ id: 42 }));
+  const draft = {
+    ...activity,
+    type: 'secret_santa',
+    effective_owner: 42,
+    participants: [
+      { id: 1, name: 'Ana', user_email: 'ANA@example.test', phone: '+57 300 111 2233' },
+      { id: 2, name: 'Ana invitada', guest_email: 'ana@example.test', phone: '3001112233' },
+      { id: 3, name: 'Eva' },
+      { id: 4, name: 'Julia' },
+    ],
+  };
+  api.getActivity
+    .mockResolvedValueOnce(draft)
+    .mockResolvedValueOnce({ ...draft, status: 'drawn' });
+  api.drawActivity.mockResolvedValue({ status: 'drawn' });
+  try {
+    openActivity();
+    const open = await screen.findByRole('button', { name: 'Sortear y notificar' });
+    fireEvent.click(open);
+    const dialog = within(screen.getByRole('dialog', { name: 'Confirmar sorteo' }));
+    expect(dialog.getByText('Correo: Ana, Ana invitada')).toBeTruthy();
+    expect(dialog.getByText('WhatsApp: Ana, Ana invitada')).toBeTruthy();
+    expect(dialog.getAllByRole('listitem')).toHaveLength(2);
+    fireEvent.click(dialog.getByRole('button', { name: 'Cancelar' }));
+    expect(api.drawActivity).not.toHaveBeenCalled();
+    fireEvent.click(open);
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sortear de todos modos' }));
+    await screen.findByText('Sorteo realizado y notificaciones procesadas.');
+    expect(api.drawActivity).toHaveBeenCalledTimes(1);
+  } finally {
+    localStorage.removeItem('user');
+  }
+});

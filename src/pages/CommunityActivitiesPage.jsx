@@ -59,6 +59,24 @@ const newActivityDetails = () => ({
   description: "",
 });
 
+function repeatedContacts(participants) {
+  const contacts = new Map();
+  for (const participant of participants) {
+    const email = (participant.user_email || participant.guest_email || "")
+      .trim()
+      .toLowerCase();
+    const digits = (participant.phone || "").replace(/\D/g, "");
+    const phone = /^3\d{9}$/.test(digits) ? `57${digits}` : digits.replace(/^00/, "");
+    for (const [kind, value] of [["Correo", email], ["WhatsApp", phone]]) {
+      if (!value) continue;
+      const key = `${kind}:${value}`;
+      if (!contacts.has(key)) contacts.set(key, { kind, names: [] });
+      contacts.get(key).names.push(participant.name);
+    }
+  }
+  return [...contacts.values()].filter(({ names }) => names.length > 1);
+}
+
 export default function CommunityActivitiesPage() {
   const { activityId } = useParams(),
     navigate = useNavigate(),
@@ -350,6 +368,7 @@ export default function CommunityActivitiesPage() {
 
   const activityDialog = dialog === "create" || dialog === "edit";
   const drawDialog = dialog === "draw";
+  const duplicateContacts = drawDialog ? repeatedContacts(activity?.participants ?? []) : [];
   const canDraw =
     activity?.status === "draft" &&
     String(activity.effective_owner) === String(current?.id);
@@ -966,6 +985,19 @@ export default function CommunityActivitiesPage() {
               {drawDialog && (
                 <Typography>El sorteo se guardará una sola vez.</Typography>
               )}
+              {duplicateContacts.length > 0 && (
+                <Alert severity="warning">
+                  <Typography fontWeight={700}>Hay participantes con el mismo contacto</Typography>
+                  <Box component="ul" sx={{ my: 1, pl: 2 }}>
+                    {duplicateContacts.map(({ kind, names }, index) => (
+                      <li key={index}>{kind}: {names.join(", ")}</li>
+                    ))}
+                  </Box>
+                  <Typography variant="body2">
+                    Revisa si son la misma persona o si comparten el contacto antes de continuar.
+                  </Typography>
+                </Alert>
+              )}
               {dialog === "create" && (
                 <>
                   <Typography variant="body2" color="text.secondary">
@@ -1235,7 +1267,9 @@ export default function CommunityActivitiesPage() {
                         : addMovement
               }
             >
-              {drawDialog ? (busy ? "Sorteando…" : "Realizar sorteo") : "Guardar"}
+              {drawDialog
+                ? (busy ? "Sorteando…" : duplicateContacts.length ? "Sortear de todos modos" : "Realizar sorteo")
+                : "Guardar"}
             </Button>
           </DialogActions>
         </Dialog>
