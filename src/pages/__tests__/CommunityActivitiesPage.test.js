@@ -2,8 +2,10 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import CommunityActivitiesPage from '../CommunityActivitiesPage';
 import * as api from '../../services/CommunityService';
+import { getUserById } from '../../services/UsersService';
 
 jest.mock('../../services/CommunityService');
+jest.mock('../../services/UsersService', () => ({ getUserById: jest.fn() }));
 jest.mock('../../services/FriendsService', () => ({ getFriends: async () => [] }));
 jest.mock('../../services/NatilleraService', () => ({ listNatilleras: async () => [] }));
 
@@ -118,6 +120,48 @@ it('warns about shared contacts before allowing the organizer to draw', async ()
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sortear de todos modos' }));
     await screen.findByText('Sorteo realizado y notificaciones procesadas.');
     expect(api.drawActivity).toHaveBeenCalledTimes(1);
+  } finally {
+    localStorage.removeItem('user');
+  }
+});
+
+it('asks whether the organizer is playing and catches a manual copy of their own contact', async () => {
+  localStorage.setItem('user', JSON.stringify({ id: 42, email: 'ana@example.test' }));
+  api.listActivities.mockResolvedValue([]);
+  api.getActivity.mockResolvedValue({ ...activity, id: 12 });
+  api.createActivity.mockResolvedValue({ id: 12 });
+  getUserById.mockResolvedValue({ email: 'ana@example.test', phone: '+57 300 111 2233' });
+
+  try {
+    render(
+      <MemoryRouter initialEntries={['/activities']}>
+        <Routes>
+          <Route path="/activities" element={<CommunityActivitiesPage />} />
+          <Route path="/activities/:activityId" element={<CommunityActivitiesPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Nueva actividad' }));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.change(dialog.getByLabelText(/Nombre de la actividad/), { target: { value: 'Sorteo de prueba' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Guardar' }));
+    await dialog.findByText('Indica si tú también vas a participar.');
+    fireEvent.click(dialog.getByRole('radio', { name: 'No, solo voy a organizar' }));
+    fireEvent.change(dialog.getByLabelText('Nombre del invitado'), { target: { value: 'Ana invitada' } });
+    fireEvent.change(dialog.getByLabelText('WhatsApp'), { target: { value: '3001112233' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Guardar' }));
+    await dialog.findByText(/Estos invitados tienen tu mismo contacto/);
+    expect(api.createGuest).not.toHaveBeenCalled();
+    expect(api.createActivity).not.toHaveBeenCalled();
+
+    fireEvent.change(dialog.getByLabelText('Nombre del invitado'), { target: { value: '' } });
+    fireEvent.change(dialog.getByLabelText('WhatsApp'), { target: { value: '' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Guardar' }));
+    await screen.findByText(activity.name);
+    expect(api.createActivity).toHaveBeenCalledWith(expect.objectContaining({
+      includeOrganizer: false,
+      participants: [],
+    }));
   } finally {
     localStorage.removeItem('user');
   }

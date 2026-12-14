@@ -33,6 +33,11 @@ export const getAllUsers = async () => {
   }
 };
 
+export const getUserById = async (id) => {
+  const response = await apiClient.get(`/users/${id}`);
+  return response.data;
+};
+
 export const getUserByEmail = async (email) => {
   const response = await apiClient.get('/users/by-email', { params: { email } });
   return response.data;

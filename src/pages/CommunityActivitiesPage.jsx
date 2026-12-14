@@ -12,10 +12,14 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
   FormControlLabel,
+  FormLabel,
   Grid,
   MenuItem,
   Paper,
+  Radio,
+  RadioGroup,
   Stack,
   TextField,
   Typography,
@@ -26,6 +30,7 @@ import * as api from "../services/CommunityService";
 import { formatCurrency as cop } from "../utils/currency";
 import { getCurrentUser } from "../services/AuthService";
 import FriendsService from "../services/FriendsService";
+import { getUserById } from "../services/UsersService";
 import GuestFields from "../components/common/GuestFields";
 import * as natilleraApi from "../services/NatilleraService";
 import "../styles/FeaturePages.css";
@@ -59,14 +64,18 @@ const newActivityDetails = () => ({
   description: "",
 });
 
+const normalizeEmail = (email) => (email || "").trim().toLowerCase();
+
+function normalizePhone(phone) {
+  const digits = (phone || "").replace(/\D/g, "").replace(/^00/, "");
+  return /^3\d{9}$/.test(digits) ? `57${digits}` : digits;
+}
+
 function repeatedContacts(participants) {
   const contacts = new Map();
   for (const participant of participants) {
-    const email = (participant.user_email || participant.guest_email || "")
-      .trim()
-      .toLowerCase();
-    const digits = (participant.phone || "").replace(/\D/g, "");
-    const phone = /^3\d{9}$/.test(digits) ? `57${digits}` : digits.replace(/^00/, "");
+    const email = normalizeEmail(participant.user_email || participant.guest_email);
+    const phone = normalizePhone(participant.phone);
     for (const [kind, value] of [["Correo", email], ["WhatsApp", phone]]) {
       if (!value) continue;
       const key = `${kind}:${value}`;
@@ -92,7 +101,8 @@ export default function CommunityActivitiesPage() {
     [friends, setFriends] = useState([]),
     [natilleras, setNatilleras] = useState([]),
     [natilleraMembers, setNatilleraMembers] = useState([]),
-    [whatsappLinks, setWhatsappLinks] = useState([]);
+    [whatsappLinks, setWhatsappLinks] = useState([]),
+    [confirmSharedContact, setConfirmSharedContact] = useState(false);
   const [form, setForm] = useState({
     type: "secret_santa",
     ...newActivityDetails(),
@@ -100,6 +110,7 @@ export default function CommunityActivitiesPage() {
     registeredIds: [],
     natilleraId: "",
     leaderKey: "self",
+    includeOrganizer: "",
     kind: "income",
     amount: "",
     receiptUrl: "",
@@ -116,7 +127,13 @@ export default function CommunityActivitiesPage() {
     exclusions: [],
     numbers: {},
   });
-  const change = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  const change = (key, value) => {
+    if (confirmSharedContact && (key === "guests" || key === "includeOrganizer")) {
+      setConfirmSharedContact(false);
+      setError("");
+    }
+    setForm((f) => ({ ...f, [key]: value }));
+  };
   const load = useCallback(async () => {
     try {
       setError("");
@@ -169,6 +186,7 @@ export default function CommunityActivitiesPage() {
   };
   const openCreate = () => {
     setError("");
+    setConfirmSharedContact(false);
     setForm((previous) => ({
       ...previous,
       ...newActivityDetails(),
@@ -177,6 +195,7 @@ export default function CommunityActivitiesPage() {
       registeredIds: [],
       natilleraId: "",
       leaderKey: "self",
+      includeOrganizer: "",
     }));
     setDialog("create");
   };
@@ -220,9 +239,29 @@ export default function CommunityActivitiesPage() {
     setError("");
     try {
       const details = activityDetails();
+      if (!form.includeOrganizer) {
+        throw new Error("Indica si tú también vas a participar.");
+      }
       const guestDetails = parseGuests();
       if (guestDetails.some((guest) => !guest.name || (!guest.email && !guest.phone))) {
         throw new Error("Cada invitado necesita nombre y correo o WhatsApp.");
+      }
+      if (guestDetails.length && current?.id && !confirmSharedContact) {
+        const organizer = guestDetails.some((guest) => guest.phone)
+          ? await getUserById(current.id)
+          : current;
+        const ownEmail = normalizeEmail(organizer.email);
+        const ownPhone = normalizePhone(organizer.phone);
+        const matches = guestDetails.filter(({ email, phone }) =>
+          (ownEmail && normalizeEmail(email) === ownEmail) ||
+          (ownPhone && normalizePhone(phone) === ownPhone)
+        );
+        if (matches.length) {
+          setConfirmSharedContact(true);
+          throw new Error(
+            `Estos invitados tienen tu mismo contacto: ${matches.map(({ name }) => name).join(", ")}. Si eres tú, quita ese registro y usa la opción «Sí, quiero participar». Si son otras personas que comparten tu contacto, puedes guardar de todos modos.`
+          );
+        }
       }
       const guests = [];
       for (const { index, ...guest } of guestDetails) {
@@ -243,6 +282,7 @@ export default function CommunityActivitiesPage() {
       const result = await api.createActivity({
         type: form.type,
         ...details,
+        includeOrganizer: form.includeOrganizer === "yes",
         natilleraId: form.natilleraId ? Number(form.natilleraId) : null,
         leaderUserId: form.leaderKey.startsWith("user:")
           ? Number(form.leaderKey.split(":")[1])
@@ -1107,6 +1147,20 @@ export default function CommunityActivitiesPage() {
                       ))}
                     </Box>
                   )}
+                  <FormControl>
+                    <FormLabel id="organizer-participation">¿También vas a participar?</FormLabel>
+                    <RadioGroup
+                      aria-labelledby="organizer-participation"
+                      value={form.includeOrganizer}
+                      onChange={(e) => change("includeOrganizer", e.target.value)}
+                    >
+                      <FormControlLabel value="yes" control={<Radio />} label="Sí, quiero participar" />
+                      <FormControlLabel value="no" control={<Radio />} label="No, solo voy a organizar" />
+                    </RadioGroup>
+                    <Typography variant="body2" color="text.secondary">
+                      Si eliges participar, tu cuenta se agrega automáticamente. No hace falta añadirte como invitado.
+                    </Typography>
+                  </FormControl>
                   <GuestFields
                     value={form.guests}
                     onChange={(value) => change("guests", value)}
@@ -1269,7 +1323,7 @@ export default function CommunityActivitiesPage() {
             >
               {drawDialog
                 ? (busy ? "Sorteando…" : duplicateContacts.length ? "Sortear de todos modos" : "Realizar sorteo")
-                : "Guardar"}
+                : dialog === "create" && confirmSharedContact ? "Guardar de todos modos" : "Guardar"}
             </Button>
           </DialogActions>
         </Dialog>
