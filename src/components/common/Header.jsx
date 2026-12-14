@@ -40,9 +40,9 @@ const Header = () => {
           <span className={styles.ribbonTop} aria-hidden="true" />
           <span className={styles.ribbonBottom} aria-hidden="true" />
           <Box component={Link} to="/home" className={styles.logoAndTitle} sx={{ textDecoration: 'none', color: 'inherit' }}>
-            <img src={Logo} alt="Mi Vaquita" className={styles.logo} />
+            <img src={Logo} alt="La Vaquichanchi" className={styles.logo} />
             <Typography className={styles.brandName} variant="h6" component="div" fontSize={'22px'} fontWeight={700}>
-              Mi Vaquita
+              La Vaquichanchi
             </Typography>
           </Box>
           <Box component="nav" aria-label="Navegación principal" className={styles.navigation}>

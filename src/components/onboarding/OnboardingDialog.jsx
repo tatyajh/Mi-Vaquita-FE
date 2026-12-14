@@ -3,7 +3,7 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MobileS
 import SavingsOutlinedIcon from '@mui/icons-material/SavingsOutlined';
 
 const steps = [
-  { title: 'Bienvenida a Mi Vaquita', body: 'Aquí puedes organizar aportes, préstamos, actividades y fechas sin mover dinero desde la aplicación.' },
+  { title: 'Bienvenida a La Vaquichanchi', body: 'Aquí puedes organizar aportes, préstamos, actividades y fechas sin mover dinero desde la aplicación.' },
   { title: 'Empieza por una natillera', body: 'Crea el ciclo, agrega integrantes registrados y define quién administra o lleva la tesorería.' },
   { title: 'Practica sin riesgo', body: 'Este ejemplo es ficticio y no guarda movimientos reales. Te muestra cómo se verá un resumen.' },
 ];

@@ -373,7 +373,7 @@ export default function NatillerasPage() {
         {detail && (
           <>
             <Alert severity="info" sx={{ mb: 2 }}>
-              <b>Registrado en Mi Vaquita · pagado por fuera.</b> Esta
+              <b>Registrado en La Vaquichanchi · pagado por fuera.</b> Esta
               aplicación no recibe ni transfiere dinero.
             </Alert>
             <Grid container spacing={2} sx={{ mb: 3 }}>
@@ -958,7 +958,7 @@ export default function NatillerasPage() {
                   )}
                   <Alert severity="info">
                     Todas las personas de una natillera deben tener una cuenta
-                    en Mi Vaquita. Los invitados sin cuenta se pueden agregar
+                    en La Vaquichanchi. Los invitados sin cuenta se pueden agregar
                     después a las actividades.
                   </Alert>
                 </>
@@ -1016,7 +1016,7 @@ export default function NatillerasPage() {
                 <>
                   <Alert severity="info">
                     El préstamo se registra aquí, pero el dinero se entrega y
-                    se paga por fuera de Mi Vaquita.
+                    se paga por fuera de La Vaquichanchi.
                   </Alert>
                   <TextField
                     select
@@ -1080,7 +1080,7 @@ export default function NatillerasPage() {
                         ))}
                         {borrowerResults.length === 0 && borrowerSearch.length >= 2 && (
                           <Typography variant="body2" color="text.secondary">
-                            Si no aparece, primero debe crear una cuenta en Mi Vaquita. No será agregado como integrante.
+                            Si no aparece, primero debe crear una cuenta en La Vaquichanchi. No será agregado como integrante.
                           </Typography>
                         )}
                       </Stack>

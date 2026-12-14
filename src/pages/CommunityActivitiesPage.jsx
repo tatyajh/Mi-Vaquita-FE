@@ -542,7 +542,7 @@ export default function CommunityActivitiesPage() {
         {activityId && activity && (
           <>
             <Alert severity="info" sx={{ mb: 3 }}>
-              <b>Registrado en Mi Vaquita · pagado por fuera.</b> La aplicación
+              <b>Registrado en La Vaquichanchi · pagado por fuera.</b> La aplicación
               no vende números ni recibe dinero.
             </Alert>
             <Grid container spacing={2} sx={{ mb: 3 }}>

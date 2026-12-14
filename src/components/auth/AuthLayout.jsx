@@ -31,7 +31,7 @@ const AuthLayout = ({ title, subtitle, children }) => {
           }}
         >
           <Box sx={{ width: 106, height: 106, borderRadius: '32px 32px 48px 32px', background: '#dff1d2', display: 'grid', placeItems: 'center' }}>
-            <img src={Logo} alt="Mi Vaquita" width={82} height={82} />
+            <img src={Logo} alt="La Vaquichanchi" width={82} height={82} />
           </Box>
           <Typography component="h1" variant="h5" sx={{ mt: 1, color: 'primary.main', fontWeight: 800 }}>
             {title}

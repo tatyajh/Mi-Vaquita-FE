@@ -96,7 +96,7 @@ const FriendsPage = () => {
       const serverMessage = err?.response?.data?.message;
 
       if (status === 404) {
-        setError('No encontramos una cuenta con ese correo. Pídele que se registre en Mi Vaquita primero.');
+        setError('No encontramos una cuenta con ese correo. Pídele que se registre en La Vaquichanchi primero.');
       } else if (status === 409) {
         setError(serverMessage || 'Ya son amigos.');
       } else if (!err?.response) {

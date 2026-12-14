@@ -39,13 +39,13 @@ const LandingPage = () => {
       <Container maxWidth="md" sx={{ py: { xs: 6, sm: 10 } }}>
         <Stack alignItems="center" spacing={2} textAlign="center">
           <Box sx={{ width: 96, height: 96, borderRadius: '32px 32px 48px 32px', background: '#dff1d2', display: 'grid', placeItems: 'center' }}>
-            <img src={Logo} alt="Mi Vaquita" width={72} height={72} />
+            <img src={Logo} alt="La Vaquichanchi" width={72} height={72} />
           </Box>
           <Typography variant="h3" sx={{ fontWeight: 800, color: 'primary.main', fontSize: { xs: '2rem', sm: '2.75rem' } }}>
-            Mi Vaquita
+            La Vaquichanchi
           </Typography>
           <Typography variant="h5" sx={{ fontWeight: 700, maxWidth: 560 }}>
-            La app para todo lo que organizas con tu parche.
+            Tu natillera, las cuentas y los sorteos del grupo.
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 560 }}>
             Divide gastos de paseos, organiza natilleras y arma amigos secretos o rifas, todo en un

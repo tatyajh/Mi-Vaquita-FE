@@ -48,7 +48,7 @@ export default function MyLoansPage() {
           <Typography component="p">Consulta tus cuotas, abonos, capital e intereses sin entrar a la natillera.</Typography>
         </Box>
         <Alert severity="info" sx={{ mb: 3 }}>
-          <strong>Registrado en Mi Vaquita · pagado por fuera.</strong> La aplicación no presta, recibe ni transfiere dinero.
+          <strong>Registrado en La Vaquichanchi · pagado por fuera.</strong> La aplicación no presta, recibe ni transfiere dinero.
         </Alert>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         {!!loans.length && (

@@ -62,13 +62,13 @@ const PricingPage = () => {
     <Box sx={{ minHeight: '100vh', background: '#f1f7df', py: { xs: 4, sm: 6 } }}>
       <Container maxWidth="md">
         <Typography variant="h4" align="center" sx={{ fontWeight: 800, color: 'primary.main', mb: 1 }}>
-          Planes de Mi Vaquita
+          Planes de La Vaquichanchi
         </Typography>
         <Typography variant="body1" align="center" color="text.secondary" sx={{ mb: 4 }}>
           {billingEnabled ? 'Lo esencial siempre es gratis. Pro suma un poco más de comodidad.' : 'Durante el piloto, todas las funciones disponibles son gratuitas.'}
         </Typography>
 
-        {!billingEnabled && <Alert severity="info" sx={{ mb: 3 }}>Los pagos están desactivados mientras validamos Mi Vaquita con usuarios reales.</Alert>}
+        {!billingEnabled && <Alert severity="info" sx={{ mb: 3 }}>Los pagos están desactivados mientras validamos La Vaquichanchi con usuarios reales.</Alert>}
 
         {isReturningFromCheckout && !isPro && (
           <Alert severity="info" sx={{ mb: 3 }}>

@@ -46,7 +46,7 @@ const LoginPage = () => {
   };
 
   return (
-    <AuthLayout title="Mi vaquita" subtitle="Inicia sesión para armar tus paseos">
+    <AuthLayout title="La Vaquichanchi" subtitle="Inicia sesión para armar tus paseos">
       <Box component="form" onSubmit={handleLogin} noValidate>
         {sessionMessage && <Alert severity="info" sx={{ mb: 1 }}>{sessionMessage}</Alert>}
         <TextField

@@ -15,9 +15,9 @@ const TermsPage = () => {
           </Typography>
           <Alert severity="warning" sx={{ mb: 3 }}><strong>Documento preliminar para piloto gratuito.</strong> No habilitar ventas hasta completar y revisar: responsable legal, identificación, domicilio, correo y canal de reclamaciones.</Alert>
 
-          <Typography variant="h6" sx={{ mt: 3, mb: 1 }}>1. Qué es Mi Vaquita</Typography>
+          <Typography variant="h6" sx={{ mt: 3, mb: 1 }}>1. Qué es La Vaquichanchi</Typography>
           <Typography variant="body1" sx={{ mb: 2 }}>
-            Mi Vaquita es una aplicación para organizar y repartir gastos compartidos entre
+            La Vaquichanchi es una aplicación para organizar y repartir gastos compartidos entre
             amigos: paseos, natilleras (fondos rotativos de ahorro) y actividades grupales
             como amigo secreto o rifas. La app calcula quién le debe a quién, pero no
             transfiere dinero entre usuarios: cualquier pago acordado se hace por fuera de la
@@ -33,7 +33,7 @@ const TermsPage = () => {
 
           <Typography variant="h6" sx={{ mt: 3, mb: 1 }}>3. Uso aceptable</Typography>
           <Typography variant="body1" sx={{ mb: 2 }}>
-            No está permitido usar Mi Vaquita para registrar información falsa con la
+            No está permitido usar La Vaquichanchi para registrar información falsa con la
             intención de engañar a otros participantes de un grupo, ni para intentar acceder
             a cuentas o datos que no te pertenecen.
           </Typography>

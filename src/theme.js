@@ -1,6 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 
-// Tema propio de Mi Vaquita: verde protagonista con acentos alegres.
+// Tema propio de La Vaquichanchi: verde protagonista con acentos alegres.
 const theme = createTheme({
   palette: {
     primary: {

@@ -53,7 +53,7 @@ const PrivacyPage = () => {
 
           <Typography variant="h6" sx={{ mt: 3, mb: 1 }}>Menores y eliminación</Typography>
           <Typography variant="body1" sx={{ mb: 2 }}>
-            Mi Vaquita no está dirigida a menores sin acompañamiento de su representante. Puedes solicitar actualización, consulta, corrección o eliminación mediante [CANAL PENDIENTE]. Algunos movimientos compartidos se conservan de forma limitada cuando sean necesarios para no alterar cuentas de otras personas.
+            La Vaquichanchi no está dirigida a menores sin acompañamiento de su representante. Puedes solicitar actualización, consulta, corrección o eliminación mediante [CANAL PENDIENTE]. Algunos movimientos compartidos se conservan de forma limitada cuando sean necesarios para no alterar cuentas de otras personas.
           </Typography>
 
           <Typography variant="body2" sx={{ mt: 4 }}>
