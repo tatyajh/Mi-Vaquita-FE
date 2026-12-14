@@ -1,91 +1,104 @@
 import React from 'react';
-import { Navigate, Link as RouterLink } from 'react-router-dom';
-import { Box, Button, Container, Grid, Link, Paper, Stack, Typography } from '@mui/material';
-import SavingsIcon from '@mui/icons-material/Savings';
-import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import { Link, Navigate } from 'react-router-dom';
+import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
+import CardGiftcardRounded from '@mui/icons-material/CardGiftcardRounded';
+import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
+import SavingsRounded from '@mui/icons-material/SavingsRounded';
 import Logo from '../assets/layer-MC1.svg';
-import { MILK_BAG_RADIUS } from '../utils/shape';
+import './LandingPage.css';
 
-const DIFFERENTIATORS = [
+const features = [
   {
-    icon: <ReceiptLongIcon fontSize="large" color="primary" />,
-    title: 'Gastos de paseos',
-    description: 'Reparte los gastos de cualquier plan automáticamente y mira quién le debe a quién con un clic.',
+    Icon: SavingsRounded,
+    title: 'Organiza tu natillera',
+    description: 'Define las cuotas, registra los aportes y consulta cuánto lleva ahorrado el grupo.',
   },
   {
-    icon: <SavingsIcon fontSize="large" color="primary" />,
-    title: 'Natilleras',
-    description: 'Aportes, cuotas, préstamos y cierre de tu natillera, sin excel improvisado ni cuaderno perdido.',
+    Icon: ReceiptLongRounded,
+    title: 'Reparte gastos',
+    description: 'Anota quién pagó cada gasto y consulta quién le debe a quién después del plan.',
   },
   {
-    icon: <CardGiftcardIcon fontSize="large" color="primary" />,
-    title: 'Amigo secreto y rifas',
-    description: 'Sorteo automático y notificación privada por correo para tu grupo. Nada de papelitos.',
+    Icon: CardGiftcardRounded,
+    title: 'Sortea el amigo secreto',
+    description: 'Agrega invitados, define exclusiones y comparte con cada persona su enlace privado.',
   },
 ];
 
-// Página pública de entrada ("/"). Un usuario ya logueado no debería
-// ver el pitch de venta cada vez que abre la app, así que lo mandamos
-// directo a /home — el mismo criterio que ya usa PrivateRoutes en App.js.
-const LandingPage = () => {
-  const isAuthenticated = Boolean(localStorage.getItem('token'));
-  if (isAuthenticated) {
-    return <Navigate to="/home" replace />;
-  }
+export default function LandingPage() {
+  if (localStorage.getItem('token')) return <Navigate to="/home" replace />;
 
   return (
-    <Box sx={{ minHeight: '100vh', background: '#f1f7df' }}>
-      <Container maxWidth="md" sx={{ py: { xs: 6, sm: 10 } }}>
-        <Stack alignItems="center" spacing={2} textAlign="center">
-          <Box sx={{ width: 96, height: 96, borderRadius: '32px 32px 48px 32px', background: '#dff1d2', display: 'grid', placeItems: 'center' }}>
-            <img src={Logo} alt="La Vaquichanchi" width={72} height={72} />
-          </Box>
-          <Typography variant="h3" sx={{ fontWeight: 800, color: 'primary.main', fontSize: { xs: '2rem', sm: '2.75rem' } }}>
-            La Vaquichanchi
-          </Typography>
-          <Typography variant="h5" sx={{ fontWeight: 700, maxWidth: 560 }}>
-            Tu natillera, las cuentas y los sorteos del grupo.
-          </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 560 }}>
-            Divide gastos de paseos, organiza natilleras y arma amigos secretos o rifas, todo en un
-            solo lugar. Sin cuadernos, sin WhatsApp perdido, sin peleas por quién le debe a quién.
-          </Typography>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 2 }}>
-            <Button component={RouterLink} to="/register" variant="contained" size="large" sx={{ px: 4, py: 1.2 }}>
-              Crear cuenta gratis
-            </Button>
-            <Button component={RouterLink} to="/login" variant="outlined" size="large" sx={{ px: 4, py: 1.2 }}>
-              Iniciar sesión
-            </Button>
-          </Stack>
-        </Stack>
+    <div className="vq-landing">
+      <header className="vq-landing-bar">
+        <div className="vq-landing-shell vq-landing-nav">
+          <a className="vq-landing-brand" href="/">
+            <img src={Logo} width="44" height="44" alt="" />
+            <span>La Vaquichanchi</span>
+          </a>
+          <nav aria-label="Navegación principal">
+            <a className="vq-landing-nav-feature" href="#funciones">Cómo funciona</a>
+            <Link className="vq-landing-login" to="/login">Iniciar sesión</Link>
+          </nav>
+        </div>
+      </header>
 
-        <Grid container spacing={3} sx={{ mt: { xs: 4, sm: 6 } }}>
-          {DIFFERENTIATORS.map((item) => (
-            <Grid item xs={12} sm={4} key={item.title}>
-              <Paper sx={{ p: 3, height: '100%', borderRadius: MILK_BAG_RADIUS, textAlign: 'center' }} elevation={2}>
-                {item.icon}
-                <Typography variant="h6" sx={{ fontWeight: 700, mt: 1.5 }}>{item.title}</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                  {item.description}
-                </Typography>
-              </Paper>
-            </Grid>
-          ))}
-        </Grid>
+      <main>
+        <section className="vq-landing-shell vq-landing-hero">
+          <div className="vq-landing-intro">
+            <h1>Las cuentas claras, <em>los planes juntos.</em></h1>
+            <p>Organiza tu natillera, divide los gastos del grupo y haz el sorteo del amigo secreto en La Vaquichanchi.</p>
+            <Link className="vq-landing-cta" to="/register">
+              Crear cuenta gratis <ArrowForwardRounded fontSize="small" aria-hidden="true" />
+            </Link>
+          </div>
 
-        <Box sx={{ textAlign: 'center', mt: { xs: 5, sm: 7 } }}>
-          <Link component={RouterLink} to="/terminos" variant="caption" color="text.secondary" sx={{ mr: 2 }}>
-            Términos
-          </Link>
-          <Link component={RouterLink} to="/privacidad" variant="caption" color="text.secondary">
-            Privacidad
-          </Link>
-        </Box>
-      </Container>
-    </Box>
+          <div className="vq-landing-preview" aria-label="Ejemplo de seguimiento de una natillera">
+            <div className="vq-landing-example">
+              <span className="vq-landing-example-caption">Ejemplo de natillera</span>
+              <div className="vq-landing-example-heading">
+                <div>
+                  <h2>Ahorro de diciembre</h2>
+                  <p>6 personas · Meta de $1.200.000</p>
+                </div>
+                <SavingsRounded aria-hidden="true" />
+              </div>
+              <div className="vq-landing-balance">
+                <span>Total ahorrado</span>
+                <strong>$840.000</strong>
+                <progress value={70} max={100} aria-label="70% de la meta de ahorro" />
+              </div>
+              <dl className="vq-landing-breakdown">
+                <div><dt>Aportes al día</dt><dd>4 de 6</dd></div>
+                <div><dt>Próxima cuota</dt><dd>20 dic.</dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section className="vq-landing-features" id="funciones" aria-labelledby="vq-landing-features-title">
+          <div className="vq-landing-shell">
+            <h2 id="vq-landing-features-title">¿Qué vas a organizar?</h2>
+            <div className="vq-landing-grid">
+              {features.map(({ Icon, title, description }) => (
+                <article key={title}>
+                  <div className="vq-landing-feature-icon"><Icon aria-hidden="true" /></div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="vq-landing-shell vq-landing-footer">
+        <span>La Vaquichanchi</span>
+        <nav aria-label="Información legal">
+          <Link to="/terminos">Términos</Link>
+          <Link to="/privacidad">Privacidad</Link>
+        </nav>
+      </footer>
+    </div>
   );
-};
-
-export default LandingPage;
+}
