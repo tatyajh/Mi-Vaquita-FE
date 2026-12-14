@@ -1,11 +1,11 @@
-import apiClient from './apiClient';
+import apiClient, { apiBaseUrl } from './apiClient';
 import axios from 'axios';
 
-const baseUrl = `${process.env.REACT_APP_API_URL}`;
+
 
 export const login = async (email, password) => {
   try {
-    const response = await axios.post(`${baseUrl}/auth/login`, { email, password }, { withCredentials: true });
+    const response = await axios.post(`${apiBaseUrl}/auth/login`, { email, password }, { withCredentials: true });
     return response.data;
   } catch (error) {
     console.error("Error al iniciar sesión:", error);
@@ -15,7 +15,7 @@ export const login = async (email, password) => {
 
 export const register = async (name, email, phone, password) => {
   try {
-    const response = await axios.post(`${baseUrl}/users`, { name, email, phone, password });
+    const response = await axios.post(`${apiBaseUrl}/users`, { name, email, phone, password });
     return response.data;
   } catch (error) {
     console.error("Error al registrarse:", error);
@@ -63,12 +63,12 @@ export const getLoggedInUser = async () => {
 };
 
 export const forgotPassword = async (email) => {
-  const response = await axios.post(`${baseUrl}/auth/forgot-password`, { email });
+  const response = await axios.post(`${apiBaseUrl}/auth/forgot-password`, { email });
   return response.data;
 };
 
 export const resetPassword = async (token, password) => {
-  const response = await axios.post(`${baseUrl}/auth/reset-password`, { token, password });
+  const response = await axios.post(`${apiBaseUrl}/auth/reset-password`, { token, password });
   return response.data;
 };
 

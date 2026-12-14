@@ -1,3 +1,5 @@
+import { apiBaseUrl } from './apiClient';
+
 export const getCurrentUser = () => {
   try {
     const raw = localStorage.getItem('user');
@@ -10,7 +12,7 @@ export const getCurrentUser = () => {
 
 export const logout = async () => {
   try {
-    await fetch(`${process.env.REACT_APP_API_URL}/auth/logout`, {
+    await fetch(`${apiBaseUrl}/auth/logout`, {
       method: 'POST',
       credentials: 'include',
     });

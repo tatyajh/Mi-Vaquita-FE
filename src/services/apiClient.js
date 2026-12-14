@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+export const apiBaseUrl = window.location.hostname === 'vaquichanchi.com'
+  ? '/api'
+  : process.env.REACT_APP_API_URL;
+
 const apiClient = axios.create({
-  baseURL: process.env.REACT_APP_API_URL,
+  baseURL: apiBaseUrl,
   withCredentials: true,
 });
 
@@ -42,7 +46,7 @@ apiClient.interceptors.response.use(
       try {
         if (!refreshPromise) {
           refreshPromise = axios.post(
-            `${process.env.REACT_APP_API_URL}/auth/refresh`,
+            `${apiBaseUrl}/auth/refresh`,
             {},
             { withCredentials: true },
           ).finally(() => { refreshPromise = null; });
