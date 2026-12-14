@@ -21,7 +21,12 @@ export const createGuest = (body) => apiClient.post(`${root}/guests`, body).then
 export const createActivity = (body) => apiClient.post(`${root}/activities`, body).then(data);
 export const getActivity = (id) => apiClient.get(`${root}/activities/${id}`).then(data);
 export const updateActivity = (id, body) => apiClient.put(`${root}/activities/${id}`, body).then(data);
-export const getPrivateActivity = (id) => apiClient.get(`${root}/activities/${id}/private`, guestAuthHeader()).then(data);
+export const getPrivateActivity = (id, access) => {
+  const path = `${root}/activities/${id}/private`;
+  const useGuest = access === 'guest' ||
+    (access !== 'account' && !localStorage.getItem('token'));
+  return apiClient.get(path, useGuest ? guestAuthHeader() : {}).then(data);
+};
 export const getPrivateNatillera = (id) => apiClient.get(`${root}/natilleras/${id}/private`, guestAuthHeader()).then(data);
 export const inviteGuest = (id, participantId) => apiClient.post(`${root}/activities/${id}/invitations`, { participantId }).then(data);
 export const setExclusions = (id, participantId, excludedParticipantIds) => apiClient.put(`${root}/activities/${id}/exclusions`, { participantId, excludedParticipantIds }).then(data);

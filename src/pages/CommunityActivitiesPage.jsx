@@ -71,6 +71,17 @@ function normalizePhone(phone) {
   return /^3\d{9}$/.test(digits) ? `57${digits}` : digits;
 }
 
+function registeredAssignmentWhatsapp(activity, participant) {
+  const phone = normalizePhone(participant.phone);
+  if (!phone) return undefined;
+  const link = new URL(`/actividades/${activity.id}/privado?acceso=cuenta`, window.location.origin);
+  const message = `Para: ${participant.name}
+
+Tu asignación de ${activity.name} está lista. Abre este enlace e inicia sesión con tu cuenta de La Vaquichanchi:
+${link}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
+
 function repeatedContacts(participants) {
   const contacts = new Map();
   for (const participant of participants) {
@@ -409,9 +420,11 @@ export default function CommunityActivitiesPage() {
   const activityDialog = dialog === "create" || dialog === "edit";
   const drawDialog = dialog === "draw";
   const duplicateContacts = drawDialog ? repeatedContacts(activity?.participants ?? []) : [];
-  const canDraw =
-    activity?.status === "draft" &&
-    String(activity.effective_owner) === String(current?.id);
+  const isOrganizer = Boolean(current?.id) &&
+    String(activity?.effective_owner) === String(current.id);
+  const canDraw = isOrganizer && activity?.status === "draft";
+  const canResendAssignment = isOrganizer && activity?.type === "secret_santa" &&
+    ["drawn", "closed"].includes(activity.status);
 
   return (
     <Box className="mv-page">
@@ -642,13 +655,23 @@ export default function CommunityActivitiesPage() {
                           p.phone ||
                           "Sin contacto"}
                       </Typography>
-                      {p.guest_id && (
+                      {p.guest_id && isOrganizer && (
                         <Button
                           size="small"
                           onClick={() => invite(p)}
                           disabled={busy}
                         >
                           Enviar invitación
+                        </Button>
+                      )}
+                      {canResendAssignment && p.user_id && normalizePhone(p.phone) && (
+                        <Button
+                          size="small"
+                          href={registeredAssignmentWhatsapp(activity, p)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Reenviar enlace por WhatsApp
                         </Button>
                       )}
                     </Box>

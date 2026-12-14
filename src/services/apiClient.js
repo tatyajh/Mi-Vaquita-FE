@@ -15,7 +15,12 @@ const endSession = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   sessionStorage.setItem('sessionMessage', 'Tu sesión venció. Inicia sesión nuevamente para continuar.');
-  if (window.location.pathname !== '/login') window.location.assign('/login');
+  const path = window.location.pathname;
+  if (path === '/login') return;
+  const returnTo = /^\/actividades\/\d+\/privado$/.test(path)
+    ? `?volver=${encodeURIComponent(path)}`
+    : '';
+  window.location.assign(`/login${returnTo}`);
 };
 
 apiClient.interceptors.request.use((config) => {

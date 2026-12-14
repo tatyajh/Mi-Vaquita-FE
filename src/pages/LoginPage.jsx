@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, Box, Button, Link, TextField, Grid } from '@mui/material';
 import AuthLayout from '../components/auth/AuthLayout';
 import usersService from '../services/UsersService';
 import PasswordField from '../components/common/PasswordField';
 
 const LoginPage = () => {
-  let navigate = useNavigate();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const returnPath = params.get('volver') || '';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -25,7 +27,7 @@ const LoginPage = () => {
       const { token, user } = await usersService.login(email, password);
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
-      navigate('/home');
+      navigate(/^\/actividades\/\d+\/privado$/.test(returnPath) ? `${returnPath}?acceso=cuenta` : '/home', { replace: true });
     } catch (err) {
       const status = err?.response?.status;
       const serverMessage = err?.response?.data?.message;

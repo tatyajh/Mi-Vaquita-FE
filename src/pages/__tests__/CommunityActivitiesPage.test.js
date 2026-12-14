@@ -166,3 +166,26 @@ it('asks whether the organizer is playing and catches a manual copy of their own
     localStorage.removeItem('user');
   }
 });
+
+it('lets the organizer resend a registered participant’s account link after the draw', async () => {
+  localStorage.setItem('user', JSON.stringify({ id: 42 }));
+  api.getActivity.mockResolvedValue({
+    ...activity,
+    type: 'secret_santa',
+    status: 'drawn',
+    effective_owner: 42,
+    participants: [{ id: 27, name: 'Melisa', user_id: 13, phone: '3117817936' }],
+  });
+
+  try {
+    openActivity();
+    const button = await screen.findByRole('link', { name: 'Reenviar enlace por WhatsApp' });
+    const href = new URL(button.href);
+    expect(href.origin).toBe('https://wa.me');
+    expect(href.pathname).toBe('/573117817936');
+    expect(href.searchParams.get('text')).toContain('Para: Melisa');
+    expect(href.searchParams.get('text')).toContain('/actividades/12/privado?acceso=cuenta');
+  } finally {
+    localStorage.removeItem('user');
+  }
+});
