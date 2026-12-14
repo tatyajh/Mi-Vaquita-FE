@@ -695,7 +695,7 @@ export default function CommunityActivitiesPage() {
                   >
                     {whatsappLinks.map((link, index) => (
                       <Stack
-                        key={`${link.participantId}-${index}`}
+                        key={link.notificationId}
                         direction={{ xs: "column", sm: "row" }}
                         spacing={1}
                       >
@@ -705,7 +705,7 @@ export default function CommunityActivitiesPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Abrir WhatsApp {index + 1}
+                          Abrir WhatsApp para {link.participantName || activity.participants?.find((p) => p.id === link.participantId)?.name || `participante ${index + 1}`}
                         </Button>
                         <Button
                           color="success"
