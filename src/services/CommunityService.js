@@ -27,14 +27,8 @@ export const getPrivateActivity = (id, access) => {
     (access !== 'account' && !localStorage.getItem('token'));
   return apiClient.get(path, useGuest ? guestAuthHeader() : {}).then(data);
 };
-export const accessPrivateActivity = (id, identifier, pin, name) => apiClient.post(
-  `${root}/activities/${id}/private/access`, { identifier, pin, name }, { skipAuthRedirect: true },
-).then(data);
-export const setPrivatePin = (id, body) => apiClient.post(
-  `${root}/activities/${id}/set-private-pin`, body, { skipAuthRedirect: true },
-).then(data);
-export const generateAccessCode = (id, participantId) => apiClient.post(
-  `${root}/activities/${id}/participants/${participantId}/access-code`,
+export const accessPrivateActivity = (id, identifier, pin) => apiClient.post(
+  `${root}/activities/${id}/private/access`, { identifier, pin }, { skipAuthRedirect: true },
 ).then(data);
 export const linkParticipation = (id, guestAccessToken) => apiClient.post(
   `${root}/activities/${id}/link-participation`, { guestAccessToken },
@@ -43,6 +37,18 @@ export const getPrivateNatillera = (id) => apiClient.get(`${root}/natilleras/${i
 export const inviteGuest = (id, participantId) => apiClient.post(`${root}/activities/${id}/invitations`, { participantId }).then(data);
 export const restoreInvitation = (id, token) => apiClient.post(
   `${root}/activities/${id}/restore-invitation`, { token },
+).then(data);
+export const restoreOriginalInvitations = id => apiClient.post(
+  `${root}/activities/${id}/restore-original-invitations`,
+).then(data);
+export const generateAccessCode = (id, participantId) => apiClient.post(
+  `${root}/activities/${id}/participants/${participantId}/access-code`,
+).then(data);
+export const resetInvitationPin = (token, code, pin) => apiClient.post(
+  `${root}/invitations/reset-pin`, { token, code, pin }, { skipAuthRedirect: true },
+).then(data);
+export const getInvitationStatus = token => apiClient.post(
+  `${root}/invitations/status`, { token }, { skipAuthRedirect: true },
 ).then(data);
 export const setExclusions = (id, participantId, excludedParticipantIds) => apiClient.put(`${root}/activities/${id}/exclusions`, { participantId, excludedParticipantIds }).then(data);
 export const setNumbers = (id, assignments) => apiClient.put(`${root}/activities/${id}/numbers`, { assignments }).then(data);
