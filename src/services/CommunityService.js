@@ -30,6 +30,9 @@ export const getPrivateActivity = (id, access) => {
 export const accessPrivateActivity = (id, identifier, pin) => apiClient.post(
   `${root}/activities/${id}/private/access`, { identifier, pin }, { skipAuthRedirect: true },
 ).then(data);
+export const linkParticipation = (id, guestAccessToken) => apiClient.post(
+  `${root}/activities/${id}/link-participation`, { guestAccessToken },
+).then(data);
 export const getPrivateNatillera = (id) => apiClient.get(`${root}/natilleras/${id}/private`, guestAuthHeader()).then(data);
 export const inviteGuest = (id, participantId) => apiClient.post(`${root}/activities/${id}/invitations`, { participantId }).then(data);
 export const setExclusions = (id, participantId, excludedParticipantIds) => apiClient.put(`${root}/activities/${id}/exclusions`, { participantId, excludedParticipantIds }).then(data);
