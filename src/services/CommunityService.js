@@ -35,6 +35,9 @@ export const linkParticipation = (id, guestAccessToken) => apiClient.post(
 ).then(data);
 export const getPrivateNatillera = (id) => apiClient.get(`${root}/natilleras/${id}/private`, guestAuthHeader()).then(data);
 export const inviteGuest = (id, participantId) => apiClient.post(`${root}/activities/${id}/invitations`, { participantId }).then(data);
+export const restoreInvitation = (id, token) => apiClient.post(
+  `${root}/activities/${id}/restore-invitation`, { token },
+).then(data);
 export const setExclusions = (id, participantId, excludedParticipantIds) => apiClient.put(`${root}/activities/${id}/exclusions`, { participantId, excludedParticipantIds }).then(data);
 export const setNumbers = (id, assignments) => apiClient.put(`${root}/activities/${id}/numbers`, { assignments }).then(data);
 export const drawActivity = (id) => apiClient.post(`${root}/activities/${id}/draw`).then(data);
