@@ -113,6 +113,9 @@ export default function CommunityActivitiesPage() {
     [natilleras, setNatilleras] = useState([]),
     [natilleraMembers, setNatilleraMembers] = useState([]),
     [whatsappLinks, setWhatsappLinks] = useState([]),
+    [recoveryOpen, setRecoveryOpen] = useState(false),
+    [recoveryUrl, setRecoveryUrl] = useState(""),
+    [recoveryError, setRecoveryError] = useState(""),
     [confirmSharedContact, setConfirmSharedContact] = useState(false);
   const [form, setForm] = useState({
     type: "secret_santa",
@@ -425,6 +428,31 @@ export default function CommunityActivitiesPage() {
   const canDraw = isOrganizer && activity?.status === "draft";
   const canResendAssignment = isOrganizer && activity?.type === "secret_santa" &&
     ["drawn", "closed"].includes(activity.status);
+  const restoreInvitation = async () => {
+    setRecoveryError("");
+    let token;
+    try {
+      const url = new URL(recoveryUrl.trim());
+      if (url.origin !== window.location.origin || url.pathname !== "/invitacion") throw new Error();
+      token = url.searchParams.get("token");
+      if (!/^[a-f0-9]{64}$/i.test(token || "")) throw new Error();
+    } catch {
+      setRecoveryError("Pega el enlace completo de invitación de La Vaquichanchi.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await api.restoreInvitation(activityId, token);
+      setRecoveryOpen(false);
+      setRecoveryUrl("");
+      setNotice("Enlace original reactivado. La asignación se conserva.");
+      await load();
+    } catch (e) {
+      setRecoveryError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Box className="mv-page">
@@ -616,6 +644,11 @@ export default function CommunityActivitiesPage() {
                       Ver mi amigo secreto
                     </Button>
                   )}
+                {canResendAssignment && (
+                  <Button variant="outlined" onClick={() => { setRecoveryError(""); setRecoveryOpen(true); }}>
+                    Reactivar enlace anterior
+                  </Button>
+                )}
                 {activity.type === "secret_santa" &&
                   canDraw && (
                     <Button variant="contained" disabled={busy} onClick={confirmDraw}>
@@ -1028,6 +1061,20 @@ export default function CommunityActivitiesPage() {
             )}
           </>
         )}
+        <Dialog open={recoveryOpen} onClose={() => { if (!busy) setRecoveryOpen(false); }} fullWidth maxWidth="sm">
+          <DialogTitle>Reactivar enlace anterior</DialogTitle>
+          <DialogContent>
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              <Typography>Pega el enlace original del invitado. Se desactivarán otros enlaces de ese mismo invitado. Su asignación se conservará.</Typography>
+              <TextField label="Enlace original" value={recoveryUrl} onChange={e => setRecoveryUrl(e.target.value)} fullWidth />
+              {recoveryError && <Alert severity="error">{recoveryError}</Alert>}
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button disabled={busy} onClick={() => setRecoveryOpen(false)}>Cancelar</Button>
+            <Button disabled={busy || !recoveryUrl.trim()} variant="contained" onClick={restoreInvitation}>Reactivar enlace</Button>
+          </DialogActions>
+        </Dialog>
         <Dialog
           open={Boolean(dialog)}
           onClose={() => { if (!busy) setDialog(""); }}
