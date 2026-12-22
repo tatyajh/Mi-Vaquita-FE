@@ -116,6 +116,7 @@ export default function CommunityActivitiesPage() {
     [recoveryOpen, setRecoveryOpen] = useState(false),
     [recoveryUrl, setRecoveryUrl] = useState(""),
     [recoveryError, setRecoveryError] = useState(""),
+    [accessCode, setAccessCode] = useState(null),
     [confirmSharedContact, setConfirmSharedContact] = useState(false);
   const [form, setForm] = useState({
     type: "secret_santa",
@@ -428,6 +429,19 @@ export default function CommunityActivitiesPage() {
   const canDraw = isOrganizer && activity?.status === "draft";
   const canResendAssignment = isOrganizer && activity?.type === "secret_santa" &&
     ["drawn", "closed"].includes(activity.status);
+  const generateCode = async participant => {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api.generateAccessCode(activityId, participant.id);
+      setAccessCode({ name: participant.name, code: result.code });
+    } catch (e) { setError(errorText(e)); }
+    finally { setBusy(false); }
+  };
+  const restoreOriginals = async () => {
+    if (!window.confirm("¿Reactivar el primer enlace enviado a cada invitado? Los enlaces posteriores de esa persona dejarán de funcionar. El sorteo se conserva.")) return;
+    await run(() => api.restoreOriginalInvitations(activityId), "Enlaces originales reactivados.");
+  };
   const restoreInvitation = async () => {
     setRecoveryError("");
     let token;
@@ -645,6 +659,11 @@ export default function CommunityActivitiesPage() {
                     </Button>
                   )}
                 {canResendAssignment && (
+                  <Button variant="outlined" disabled={busy} onClick={restoreOriginals}>
+                    Reactivar enlaces originales
+                  </Button>
+                )}
+                {canResendAssignment && (
                   <Button variant="outlined" onClick={() => { setRecoveryError(""); setRecoveryOpen(true); }}>
                     Reactivar enlace anterior
                   </Button>
@@ -702,6 +721,11 @@ export default function CommunityActivitiesPage() {
                           disabled={busy}
                         >
                           Enviar invitación
+                        </Button>
+                      )}
+                      {p.guest_id && canResendAssignment && (
+                        <Button size="small" disabled={busy} onClick={() => generateCode(p)}>
+                          Generar código para recuperar PIN
                         </Button>
                       )}
                       {canResendAssignment && p.user_id && normalizePhone(p.phone) && (
@@ -1061,6 +1085,22 @@ export default function CommunityActivitiesPage() {
             )}
           </>
         )}
+        <Dialog open={Boolean(accessCode)} onClose={() => setAccessCode(null)} fullWidth maxWidth="sm">
+          <DialogTitle>Recuperación de PIN para {accessCode?.name}</DialogTitle>
+          <DialogContent>
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              <Typography>Comparte este código solo con esa persona. En su enlace original debe pulsar «Olvidé mi PIN». El código sirve una vez durante 24 horas.</Typography>
+              <TextField label="Código privado" value={accessCode?.code || ""} InputProps={{ readOnly: true }} />
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setAccessCode(null)}>Cerrar</Button>
+            <Button onClick={async () => {
+              try { await navigator.clipboard.writeText(accessCode.code); setNotice("Código copiado."); }
+              catch { setError("No se pudo copiar el código."); }
+            }}>Copiar código</Button>
+          </DialogActions>
+        </Dialog>
         <Dialog open={recoveryOpen} onClose={() => { if (!busy) setRecoveryOpen(false); }} fullWidth maxWidth="sm">
           <DialogTitle>Reactivar enlace anterior</DialogTitle>
           <DialogContent>

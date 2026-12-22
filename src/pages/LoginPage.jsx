@@ -27,7 +27,18 @@ const LoginPage = () => {
       const { token, user } = await usersService.login(email, password);
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
-      navigate(/^\/actividades\/\d+\/privado$/.test(returnPath) ? `${returnPath}?acceso=cuenta` : '/home', { replace: true });
+      let destination = /^\/actividades\/\d+\/privado$/.test(returnPath) ? `${returnPath}?acceso=cuenta` : '/home';
+      if (returnPath.startsWith('/invitacion?')) {
+        const url = new URL(returnPath, window.location.origin);
+        const token = url.searchParams.get('token') || '';
+        const next = url.searchParams.get('next') || '';
+        if (url.origin === window.location.origin && url.pathname === '/invitacion' && /^[a-f0-9]{64}$/i.test(token)) {
+          const params = new URLSearchParams({ token });
+          if (/^\/actividades\/\d+\/privado$/.test(next)) params.set('next', next);
+          destination = '/invitacion?' + params.toString();
+        }
+      }
+      navigate(destination, { replace: true });
     } catch (err) {
       const status = err?.response?.status;
       const serverMessage = err?.response?.data?.message;
