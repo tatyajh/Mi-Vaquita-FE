@@ -22,6 +22,7 @@ export default function PrivateActivityPage() {
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [linkMessage, setLinkMessage] = useState('');
   const loginUrl = `/login?volver=${encodeURIComponent(`/actividades/${activityId}/privado`)}`;
 
   useEffect(() => {
@@ -66,7 +67,37 @@ export default function PrivateActivityPage() {
     }
   };
 
+  const linkToAccount = async () => {
+    if (!window.confirm('¿Vincular esta participación a tu cuenta? Se conservará la asignación y el acceso anterior de invitado dejará de funcionar.')) return;
+    setBusy(true);
+    setError('');
+    try {
+      await api.linkParticipation(activityId, localStorage.getItem('guestAccessToken'));
+      localStorage.removeItem('guestAccessToken');
+      setShowGuestForm(false);
+      setLinkMessage('Participación vinculada a tu cuenta.');
+      setAccess('account');
+      setAttempt(value => value + 1);
+    } catch (e) {
+      setError(e.response?.data?.message || 'No pudimos vincular la participación.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const guestForm = <Box component="form" onSubmit={openAsGuest}>
+    <Stack spacing={2}>
+      <TextField label="Correo o WhatsApp de la invitación" value={identifier}
+        onChange={e => setIdentifier(e.target.value)} autoComplete="username" required />
+      <TextField label="PIN" type="password" value={pin} autoComplete="current-password"
+        inputProps={{ inputMode: 'numeric', maxLength: 8 }}
+        onChange={e => setPin(e.target.value.replace(/\D/g, ''))} required />
+      <Button type="submit" variant="contained" disabled={busy}>{busy ? 'Ingresando…' : 'Ver mi asignación'}</Button>
+    </Stack>
+  </Box>;
+
   return <Box className="mv-page"><Box sx={{ maxWidth: 720, mx: 'auto', p: { xs: 2, md: 5 } }}>
+    {linkMessage && <Alert severity="success" sx={{ mb: 2 }}>{linkMessage}</Alert>}
     {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
     {access && !activity && !error && <Box sx={{ textAlign: 'center', p: 6 }}><CircularProgress color="success" /></Box>}
     {!activity && (!access || error) && <Card sx={{ p: { xs: 3, sm: 5 }, borderRadius: MILK_BAG_RADIUS }}>
@@ -79,16 +110,7 @@ export default function PrivateActivityPage() {
         <Button onClick={() => setShowGuestForm(value => !value)}>
           {showGuestForm ? 'Ocultar acceso con PIN' : 'Soy invitado sin cuenta'}
         </Button>
-        {showGuestForm && <Box component="form" onSubmit={openAsGuest}>
-          <Stack spacing={2}>
-            <TextField label="Correo o WhatsApp de la invitación" value={identifier}
-              onChange={e => setIdentifier(e.target.value)} autoComplete="username" required />
-            <TextField label="PIN" type="password" value={pin} autoComplete="current-password"
-              inputProps={{ inputMode: 'numeric', maxLength: 8 }}
-              onChange={e => setPin(e.target.value.replace(/\D/g, ''))} required />
-            <Button type="submit" variant="contained" disabled={busy}>{busy ? 'Ingresando…' : 'Ver mi asignación'}</Button>
-          </Stack>
-        </Box>}
+        {showGuestForm && guestForm}
       </Stack>
     </Card>}
     {activity && <>
@@ -100,13 +122,24 @@ export default function PrivateActivityPage() {
           <Typography sx={{ mt: 3 }} color="text.secondary">Te tocó regalarle a</Typography>
           <Typography variant="h3" color="accentGreen.dark" sx={{ my: 2 }}>{activity.myRecipient.name}</Typography>
         </> : activity.isOrganizer && !activity.isParticipant ? (
-          <Typography sx={{ my: 3 }}>Organizas esta actividad, pero tu cuenta no está incluida como participante del sorteo.</Typography>
+          <Stack spacing={2} sx={{ my: 3 }}>
+            <Typography>Tu cuenta organiza la actividad. Si antes viste tu asignación con un PIN, puedes recuperar esa participación.</Typography>
+            <Button variant="outlined" onClick={() => setShowGuestForm(value => !value)}>
+              {showGuestForm ? 'Ocultar acceso con PIN' : 'Recuperar mi participación con PIN'}
+            </Button>
+            {showGuestForm && guestForm}
+          </Stack>
         ) : ['drawn', 'closed'].includes(activity.status) ? (
           <Typography sx={{ my: 3 }}>No encontramos una asignación para tu cuenta. Revisa los participantes desde la actividad.</Typography>
         ) : <Typography sx={{ my: 4 }}>Tu asignación aparecerá aquí cuando se realice el sorteo.</Typography>}
         {activity.isOrganizer && <Button component={Link} to={`/activities/${activityId}`} sx={{ mt: 2 }}>
           Administrar actividad
         </Button>}
+        {access === 'guest' && activity.myRecipient && localStorage.getItem('token') &&
+          <Stack spacing={1} sx={{ my: 2 }}>
+            <Typography variant="body2">Si esta participación es tuya, puedes vincularla a tu cuenta para entrar sin PIN.</Typography>
+            <Button variant="outlined" disabled={busy} onClick={linkToAccount}>Vincular esta participación a mi cuenta</Button>
+          </Stack>}
         {activity.budget && <Typography>Presupuesto orientativo: <b>{cop(activity.budget)}</b></Typography>}
         <Alert severity="info" sx={{ mt: 3, textAlign: 'left' }}>Esta información es privada. No compartas tu PIN.</Alert>
       </Card>
