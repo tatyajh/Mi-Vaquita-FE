@@ -27,8 +27,14 @@ export const getPrivateActivity = (id, access) => {
     (access !== 'account' && !localStorage.getItem('token'));
   return apiClient.get(path, useGuest ? guestAuthHeader() : {}).then(data);
 };
-export const accessPrivateActivity = (id, identifier, pin) => apiClient.post(
-  `${root}/activities/${id}/private/access`, { identifier, pin }, { skipAuthRedirect: true },
+export const accessPrivateActivity = (id, identifier, pin, name) => apiClient.post(
+  `${root}/activities/${id}/private/access`, { identifier, pin, name }, { skipAuthRedirect: true },
+).then(data);
+export const setPrivatePin = (id, body) => apiClient.post(
+  `${root}/activities/${id}/set-private-pin`, body, { skipAuthRedirect: true },
+).then(data);
+export const generateAccessCode = (id, participantId) => apiClient.post(
+  `${root}/activities/${id}/participants/${participantId}/access-code`,
 ).then(data);
 export const linkParticipation = (id, guestAccessToken) => apiClient.post(
   `${root}/activities/${id}/link-participation`, { guestAccessToken },
