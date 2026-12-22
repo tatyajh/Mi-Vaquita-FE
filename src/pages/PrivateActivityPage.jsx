@@ -17,6 +17,7 @@ export default function PrivateActivityPage() {
   });
   const [activity, setActivity] = useState(null);
   const [error, setError] = useState('');
+  const [showGuestForm, setShowGuestForm] = useState(false);
   const [identifier, setIdentifier] = useState('');
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,8 +31,15 @@ export default function PrivateActivityPage() {
     if (access) {
       api.getPrivateActivity(activityId, access)
         .then(result => { if (active) setActivity(result); })
-        .catch(() => {
-          if (active) setError('Tu acceso venció o no corresponde a esta actividad. Vuelve a identificarte.');
+        .catch(e => {
+          if (!active) return;
+          if (access === 'account' && e.response?.status === 404) {
+            setError('Esta cuenta no figura como participante de la actividad. Revisa que hayas entrado con la cuenta que se agregó al sorteo.');
+          } else if (!e.response) {
+            setError('No pudimos conectar con la actividad. Inténtalo de nuevo.');
+          } else {
+            setError('Tu acceso venció o no corresponde a esta actividad. Vuelve a identificarte.');
+          }
         });
     }
     return () => { active = false; };
@@ -64,9 +72,14 @@ export default function PrivateActivityPage() {
     {!activity && (!access || error) && <Card sx={{ p: { xs: 3, sm: 5 }, borderRadius: MILK_BAG_RADIUS }}>
       <Stack spacing={2}>
         <Typography variant="h5">Consultar mi amigo secreto</Typography>
-        <Typography color="text.secondary">Entra con tu cuenta o escribe el contacto y el PIN que usaste al aceptar la invitación.</Typography>
-        <Button component={Link} to={loginUrl}>Entrar con mi cuenta</Button>
-        <Box component="form" onSubmit={openAsGuest}>
+        <Typography color="text.secondary">Si tienes cuenta de La Vaquichanchi, entra con tu correo y contraseña. El PIN es para invitados sin cuenta.</Typography>
+        <Button variant="contained" component={Link} to={loginUrl}>
+          {localStorage.getItem('token') ? 'Entrar con otra cuenta' : 'Entrar con mi cuenta'}
+        </Button>
+        <Button onClick={() => setShowGuestForm(value => !value)}>
+          {showGuestForm ? 'Ocultar acceso con PIN' : 'Soy invitado sin cuenta'}
+        </Button>
+        {showGuestForm && <Box component="form" onSubmit={openAsGuest}>
           <Stack spacing={2}>
             <TextField label="Correo o WhatsApp de la invitación" value={identifier}
               onChange={e => setIdentifier(e.target.value)} autoComplete="username" required />
@@ -75,18 +88,25 @@ export default function PrivateActivityPage() {
               onChange={e => setPin(e.target.value.replace(/\D/g, ''))} required />
             <Button type="submit" variant="contained" disabled={busy}>{busy ? 'Ingresando…' : 'Ver mi asignación'}</Button>
           </Stack>
-        </Box>
+        </Box>}
       </Stack>
     </Card>}
     {activity && <>
       <Box className="mv-page-banner"><Box><Typography component="h1">{activity.name}</Typography>
         <Typography>{activity.type === 'secret_santa' ? 'Tu asignación privada' : 'Tu actividad privada'}</Typography></Box></Box>
       <Card sx={{ p: { xs: 3, sm: 5 }, borderRadius: MILK_BAG_RADIUS, textAlign: 'center', boxShadow: 'none' }}>
-        <Chip color="success" label={activity.status === 'drawn' ? 'Sorteo realizado' : 'Pendiente'} />
+        <Chip color="success" label={['drawn', 'closed'].includes(activity.status) ? 'Sorteo realizado' : 'Pendiente'} />
         {activity.myRecipient ? <>
           <Typography sx={{ mt: 3 }} color="text.secondary">Te tocó regalarle a</Typography>
           <Typography variant="h3" color="accentGreen.dark" sx={{ my: 2 }}>{activity.myRecipient.name}</Typography>
-        </> : <Typography sx={{ my: 4 }}>Tu asignación aparecerá aquí cuando se realice el sorteo.</Typography>}
+        </> : activity.isOrganizer && !activity.isParticipant ? (
+          <Typography sx={{ my: 3 }}>Organizas esta actividad, pero tu cuenta no está incluida como participante del sorteo.</Typography>
+        ) : ['drawn', 'closed'].includes(activity.status) ? (
+          <Typography sx={{ my: 3 }}>No encontramos una asignación para tu cuenta. Revisa los participantes desde la actividad.</Typography>
+        ) : <Typography sx={{ my: 4 }}>Tu asignación aparecerá aquí cuando se realice el sorteo.</Typography>}
+        {activity.isOrganizer && <Button component={Link} to={`/activities/${activityId}`} sx={{ mt: 2 }}>
+          Administrar actividad
+        </Button>}
         {activity.budget && <Typography>Presupuesto orientativo: <b>{cop(activity.budget)}</b></Typography>}
         <Alert severity="info" sx={{ mt: 3, textAlign: 'left' }}>Esta información es privada. No compartas tu PIN.</Alert>
       </Card>

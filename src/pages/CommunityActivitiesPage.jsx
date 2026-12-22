@@ -609,6 +609,13 @@ export default function CommunityActivitiesPage() {
                     WhatsApp.
                   </Typography>
                 </Box>
+                {activity.type === "secret_santa" && ownParticipant &&
+                  ["drawn", "closed"].includes(activity.status) && (
+                    <Button variant="outlined"
+                      onClick={() => navigate(`/actividades/${activity.id}/privado`)}>
+                      Ver mi amigo secreto
+                    </Button>
+                  )}
                 {activity.type === "secret_santa" &&
                   canDraw && (
                     <Button variant="contained" disabled={busy} onClick={confirmDraw}>
